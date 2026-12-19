@@ -4,8 +4,7 @@ from langchain_community.vectorstores import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 from prompts import (
     KNOWLEDGE_BASE_PROMPT,
-    VERILOG_PROMPT,
-    PROJECT_PROMPT
+    VERILOG_PROMPT
 )
 
 # page config
@@ -28,21 +27,16 @@ with st.sidebar:
     **Mode 2 — Verilog Assistant**  
     Write Verilog modules, review RTL code, 
     catch latch inference and common bugs
-    
-    **Mode 3 — Project Assistant**  
-    Generate boilerplate RTL, debug testbenches, 
-    explain waveform behavior
-    """)
+    )
     st.divider()
-    st.markdown("[GitHub](https://github.com/yourusername/rtl-chatbot)")
+    st.markdown("[GitHub](https://github.com/yourusername/rtl-chatbot)""")
 
 # mode selector
 mode = st.selectbox(
     "Select mode:",
     [
         "Mode 1 — Knowledge Base",
-        "Mode 2 — Verilog Assistant",
-        "Mode 3 — Project Assistant"
+        "Mode 2 — Verilog Assistant"
     ]
 )
 
@@ -50,10 +44,8 @@ mode = st.selectbox(
 def get_prompt_template(mode):
     if "Mode 1" in mode:
         return KNOWLEDGE_BASE_PROMPT
-    elif "Mode 2" in mode:
-        return VERILOG_PROMPT
     else:
-        return PROJECT_PROMPT
+        return VERILOG_PROMPT
 
 # load ChromaDB — cached so it only loads once
 @st.cache_resource
@@ -77,7 +69,8 @@ def ask_ollama(prompt):
             json={
                 "model": "llama3.2",
                 "prompt": prompt,
-                "stream": False
+                "stream": False,
+                "options": {"temperature": 0.1}
             },
             timeout=60
         )
@@ -123,8 +116,7 @@ if question:
     with st.chat_message("assistant"):
         spinner_messages = {
     "Mode 1": "Searching knowledge base...",
-    "Mode 2": "Reviewing RTL code...",
-    "Mode 3": "Generating RTL assistance..."}
+    "Mode 2": "Reviewing RTL code..."}
         spinner_text = "Thinking..."
         for key in spinner_messages:
             if key in mode:
