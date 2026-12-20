@@ -8,3 +8,5 @@ faiss_store/
 __pycache__/
 *.out
 *.out
+*.out
+*.out
