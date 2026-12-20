@@ -1,0 +1,29 @@
+=== WHAT IS DFT ===
+Design for Test (DFT) means adding extra hardware to a chip so that manufacturing defects can be found after fabrication. A chip with millions of flip-flops cannot be tested through its few input and output pins alone, because most internal nodes are hard to set or observe. DFT adds structures such as scan chains, built-in self-test (BIST) and boundary scan that give test equipment direct access to the internal state of the chip.
+
+=== CONTROLLABILITY AND OBSERVABILITY ===
+Controllability is how easily a test can force an internal node to 0 or 1 using only the chip inputs. Observability is how easily the value of an internal node can be seen at the chip outputs. Deep sequential logic has poor controllability and observability, because reaching a state may need thousands of clock cycles. DFT improves both by making flip-flops directly loadable and readable.
+
+=== SCAN FLIP-FLOP ===
+A scan flip-flop (mux-D scan flop) is a normal D flip-flop with a 2-to-1 multiplexer in front of its D input. The multiplexer selects between the functional data input D and the scan input SI, using a scan enable signal (SE or scan_en). When scan_en is 0, the flop captures D and behaves normally. When scan_en is 1, the flop captures SI, which comes from the previous flop in the chain.
+
+=== SCAN CHAIN ===
+A scan chain connects the scan flip-flops in series. The output Q of each flop feeds the SI input of the next flop. The first flop gets its input from the chip's scan_in pin, and the last flop drives the scan_out pin. When scan_en is 1, the chain acts as one long shift register, so a chain of N flops needs N clock cycles to shift data from scan_in to scan_out.
+
+=== SCAN TEST OPERATION ===
+A scan test has three steps. First, in shift mode (scan_en = 1), a test pattern is shifted into all flops through scan_in. Second, in capture mode, scan_en is set to 0 and one functional clock pulse is applied, so the flops capture the response of the combinational logic. Third, scan_en returns to 1 and the captured values are shifted out through scan_out and compared with the expected values. The next pattern is usually shifted in while the previous response is shifted out.
+
+=== SCAN PORTS ===
+Scan insertion adds three ports to a design: scan_in (serial test data input), scan_out (serial test data output) and scan_en (scan enable). Large designs use several parallel scan chains, each with its own scan_in and scan_out, to reduce the shift time. Test pins are often shared with functional pins to save package pins.
+
+=== SCAN CHAIN INTEGRITY (FLUSH) TEST ===
+A chain integrity test, also called a flush test, checks that the scan chain itself works before any logic is tested. With scan_en = 1, a known pattern such as 0101 is shifted into scan_in. After N clock cycles, where N is the number of flops in the chain, the same pattern must appear at scan_out. If the pattern is missing, delayed wrongly or corrupted, the chain is broken, for example by a bad connection or a stuck flop.
+
+=== SCAN COST AND TRADEOFFS ===
+Scan improves testability but has costs. The multiplexer adds area to every flop. It also adds delay on the D input path, which can hurt timing. The scan_in, scan_out and scan_en signals need extra routing. Test time depends on chain length, so designers balance the number and length of chains. The area overhead is usually accepted because fault coverage is much higher.
+
+=== SCAN INSERTION IN PRACTICE ===
+In industrial flows, scan insertion is done by tools after logic synthesis, on the gate-level netlist. The tool replaces normal flops with scan flops, stitches the scan chains, and reports the result. In a simplified RTL-level model, the same idea is shown by adding scan_in, scan_en and scan_out ports and a shift branch to each clocked register.
+
+=== THINGS THAT BREAK SCAN ===
+Several design styles make scan fail. Flops driven by gated or derived clocks may not receive the test clock during shifting. Asynchronous resets that are not controllable in test mode can clear flops in the middle of a shift. Latches and combinational feedback loops create unpredictable states. Flops without a reset have unknown start values. DFT rule checking finds these problems before scan insertion.
