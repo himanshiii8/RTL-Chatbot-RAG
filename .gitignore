@@ -6,3 +6,5 @@ vector_store/
 eval_results.csv
 faiss_store/
 __pycache__/
+*.out
+*.out
