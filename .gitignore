@@ -1,0 +1,8 @@
+.env
+venv/
+chroma_db/
+vector_store/
+*.pyc
+eval_results.csv
+faiss_store/
+__pycache__/
