@@ -1,29 +1,27 @@
-# RTL Design Assistant Chatbot
+RTL Design Assistant + DFT Flow
 
-An AI-powered assistant for VLSI and RTL design questions, 
-built with Retrieval-Augmented Generation (RAG). Retrieves 
-context from a curated chip design knowledge base before 
-answering — reducing hallucinations and improving accuracy 
-over baseline LLMs.
+A small DFT-ready RTL toolkit with an AI assistant. It takes a simple Verilog block, checks it for DFT problems, inserts a scan chain automatically, verifies the chain by simulation in Icarus Verilog, and explains the results using a RAG assistant built on a DFT and VLSI knowledge base.
+The checks and the scan chain test are deterministic (Python rules and simulation). The LLM only explains the results and suggests fixes from the knowledge base, so it can never change a PASS or FAIL.
 
 ## What it does
+
 VLSI engineers and ECE students constantly look up RTL concepts,
 timing definitions, protocol details, and Verilog syntax across 
 multiple textbooks and websites. This chatbot centralizes that 
 knowledge into one assistant that retrieves accurate, 
 domain-specific answers instantly.
-#Feautures:
-- Answers questions on STA, 
-  flip-flops, CDC, FSMs, pipelines, DRC/LVS, power analysis
-- Writes Verilog modules, 
-  explains code line by line, catches RTL mistakes like latch 
-  inference and blocking/non-blocking misuse
-- Generates RTL boilerplate 
-  (FIFO, FSM, counters), debugs testbench issues, explains 
-  waveform behavior
-- Protocol coverage: AXI, APB, AHB, PCIe, I2C, SPI, UART
-- Evaluation benchmark: 50 hand-written VLSI Q&As used to 
-  measure chatbot accuracy vs baseline LLM
+
+Verilog IP block
+      |
+[1] DFT rule checker ........ flags async resets and blocking assignments in clocked blocks
+      |
+[2] Scan insertion .......... adds scan_in / scan_en / scan_out and a shift branch to the register
+      |
+[3] Chain verification ...... auto-generated testbench, compiled and run in Icarus Verilog
+      |                       (optional stuck-at-0 fault injection on scan_out)
+[4] Explanation ............. rule-based status text + RAG advice for any violation
+      |
+Streamlit app (chat page + DFT Flow page)
 
 ## Architecture
 <img width="1066" height="590" alt="image" src="https://github.com/user-attachments/assets/47feb97c-f034-423c-a165-43d29cc266c2" />
