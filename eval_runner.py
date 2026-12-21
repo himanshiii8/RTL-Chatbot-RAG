@@ -4,7 +4,7 @@ import json
 from langchain_community.vectorstores import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 embeddings = HuggingFaceEmbeddings(model_name = "all-MiniLM-L6-v2")
-vectorstore = Chroma(persist_directory="chroma_db",
+vectorstore = Chroma(persist_directory="chroma_db_dft",
     embedding_function=embeddings
 )
 def ask_rag(question):

@@ -54,7 +54,7 @@ def load_vectorstore():
         model_name="all-MiniLM-L6-v2"
     )
     vectorstore = Chroma(
-        persist_directory="chroma_db",
+        persist_directory="chroma_db_dft",
         embedding_function=embeddings
     )
     return vectorstore

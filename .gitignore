@@ -12,3 +12,4 @@ __pycache__/
 *.out
 *.out
 scan_out/
+chroma_db_dft/

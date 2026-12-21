@@ -7,7 +7,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 KNOWLEDGE_DIR = "vlsi"
-DB_DIR = "chroma_db"          # must match app.py and eval_runner.py
+DB_DIR = "chroma_db_dft"        # must match app.py and eval_runner.py
 
 # 1. read every .txt file, and remember which file each text came from
 texts = []

@@ -1,0 +1,11 @@
+=== DFT RULE: ASYNCHRONOUS RESET ===
+An asynchronous reset clears a flip-flop immediately when the reset signal is asserted, without waiting for the clock. During scan shifting, if the reset asserts, it wipes the flops in the middle of a shift and destroys the test pattern. Internally generated resets are the main danger, because test equipment cannot control them. The standard fix is to make the reset controllable in test mode: drive it directly from a chip input pin, or add a test-mode override so the reset stays inactive while scan_en is 1. Another fix is to replace the asynchronous reset with a synchronous reset, which only acts on a clock edge.
+
+=== DFT RULE: BLOCKING ASSIGNMENT IN A CLOCKED BLOCK ===
+Inside a clocked always block, registers should be assigned with non-blocking assignments (<=). A blocking assignment (=) updates the value immediately, so in simulation one flop can pass its new value to the next flop within the same clock edge. In a scan chain this makes data race through several flops in one cycle, and a shift test can fail even though the hardware is correct. The fix is to use non-blocking assignments (<=) for every register assignment in a clocked block.
+
+=== DFT RULE CHECKER SCOPE ===
+The prototype checker applies two rules: asynchronous reset detection and blocking assignment in clocked blocks. The asynchronous reset rule is simplified and flags every asynchronous reset for review, even though a reset that is directly controllable from a pin can be acceptable in practice. The checker reads the Verilog text, so it handles simple RTL in a consistent coding style and does not parse full designs.
+
+=== STUCK-AT FAULT MODEL ===
+A stuck-at fault means a node in the circuit is permanently stuck at one logic value, regardless of what the circuit tries to drive. A stuck-at-0 fault holds the node at logic 0, and a stuck-at-1 fault holds it at logic 1. Test patterns detect a stuck-at fault by driving the node to the opposite value and checking that the expected value reaches an output. Stuck-at is the most common fault model used for scan testing.
