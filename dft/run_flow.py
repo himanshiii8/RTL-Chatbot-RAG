@@ -41,7 +41,7 @@ module chain_tb;
 endmodule
 """
 
-def run_flow(src):
+def run_flow(src, inject_fault=False):
     result = {"block": os.path.basename(src)}
     with open(src, encoding="utf-8") as f:
         text = f.read()
@@ -63,6 +63,11 @@ def run_flow(src):
     scan_text = scan_insert.add_shift_branch(scan_text, name, width)
     scan_text = scan_insert.add_scan_out(scan_text, name, width)
     scan_text = scan_insert.rename_module(scan_text)
+    if inject_fault:
+    # stuck-at-0 fault: scan_out is tied to 0
+        scan_text = re.sub(r"assign\s+scan_out\s*=\s*[^;]+;",
+                           "assign scan_out = 1'b0;  // injected stuck-at-0 fault",
+                           scan_text)
 
     os.makedirs("scan_out", exist_ok=True)
     base = os.path.splitext(os.path.basename(src))[0]
@@ -71,6 +76,7 @@ def run_flow(src):
         f.write(scan_text)
     result["scan_file"] = scan_file
     result["chain_length"] = width
+    result["fault_injected"] = inject_fault
 
     # 3. generate the chain testbench from the port list
     clean = re.sub(r"//.*", "", scan_text)

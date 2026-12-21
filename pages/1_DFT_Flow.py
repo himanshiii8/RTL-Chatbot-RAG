@@ -27,9 +27,9 @@ else:
         src_path = os.path.join("scan_out", "pasted.v")
         with open(src_path, "w", encoding="utf-8") as f:
             f.write(code)
-
+inject = st.checkbox("Inject stuck-at-0 fault on scan_out")
 if src_path and st.button("Run DFT flow"):
-    r = run_flow.run_flow(src_path)
+    r = run_flow.run_flow(src_path, inject)
 
     st.subheader("1. DFT rule check")
     if r["violations"]:
@@ -50,4 +50,7 @@ if src_path and st.button("Run DFT flow"):
         if r["chain_test"] == "PASS":
             st.success("Scan chain test PASSED")
         else:
-            st.error(r["chain_test"])
+            if r.get("fault_injected"):
+                st.error("Chain test FAILED, so the injected stuck-at-0 fault was detected.")
+            else:
+                st.error(r["chain_test"])
