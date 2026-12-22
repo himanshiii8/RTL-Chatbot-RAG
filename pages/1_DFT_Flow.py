@@ -7,6 +7,7 @@ import streamlit as st
 
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "dft"))
 import run_flow
+import waveform
 import requests
 from langchain_community.vectorstores import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -114,6 +115,10 @@ if src_path and st.button("Run DFT flow"):
                 st.error("Chain test FAILED, so the injected stuck-at-0 fault was detected.")
             else:
                 st.error(r["chain_test"])
+    if r.get("vcd_file") and os.path.exists(r["vcd_file"]):
+        st.subheader("Waveform")
+        label = r["block"] + (" (fault injected)" if r.get("fault_injected") else "")
+        st.pyplot(waveform.draw(r["vcd_file"], label))
     st.subheader("4. Explanation")
     with st.spinner("Explaining the results..."):
         st.write(explain(r))

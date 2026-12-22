@@ -23,6 +23,8 @@ module chain_tb;
     integer i, j, errors;
 
     initial begin
+        $dumpfile("{vcd}");
+        $dumpvars(0, chain_tb);
         errors = 0;
         #12 rst = 0;
         scan_en = 1;
@@ -84,8 +86,10 @@ def run_flow(src, inject_fault=False):
     decls = "\n".join(f"    reg {p} = {1 if p == 'rst' else 0};" for p in inputs)
     conns = ", ".join([".clk(clk)"] + [f".{p}({p})" for p in inputs]
                       + [".scan_out(scan_out)", f".{name}({name})"])
+    vcd_file = os.path.join("scan_out", base + ("_fault" if inject_fault else "") + ".vcd").replace("\\", "/")
+    result["vcd_file"] = vcd_file
     tb = TB_TEMPLATE.format(decls=decls, hi=width - 1, reg=name,
-                            mod=mod, conns=conns, n=width)
+                            mod=mod, conns=conns, n=width, vcd=vcd_file)
     tb_file = os.path.join("scan_out", base + "_chain_tb.v")
     with open(tb_file, "w", encoding="utf-8") as f:
         f.write(tb)
